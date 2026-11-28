@@ -1,0 +1,356 @@
+{
+  "settings": {
+    "storeName": "REALIDADE CARIOCA RJ",
+    "storeSubtitle": "Loja Oficial do Servidor FiveM - Vips, Carros 16 Tiros & Itens Exclusivos",
+    "fivemIp": "127.0.0.1",
+    "fivemPort": "30120",
+    "discordUrl": "https://discord.gg/realidadecarioca",
+    "pixKey": "10658119265",
+    "pixKeyType": "CPF",
+    "pixReceiver": "REALIDADE CARIOCA RJ",
+    "pixCity": "RIO DE JANEIRO",
+    "adminUsername": "admin",
+    "adminPassword": "realidade2026",
+    "maintenanceMode": false
+  },
+  "categories": [
+    {
+      "id": "cat_pulseiras",
+      "name": "Pulseira",
+      "slug": "pulseiras",
+      "icon": "⭐",
+      "order": 1,
+      "badge": "Mais Vendidos"
+    },
+    {
+      "id": "cat_ids",
+      "name": "Id's",
+      "slug": "ids",
+      "icon": "🚀",
+      "order": 2,
+      "badge": "Exclusivo"
+    },
+    {
+      "id": "cat_16tiros",
+      "name": "16 Tiros",
+      "slug": "16-tiros",
+      "icon": "🚗",
+      "order": 3,
+      "badge": "Blindados"
+    },
+    {
+      "id": "cat_veiculos",
+      "name": "Veículos",
+      "slug": "veiculos",
+      "icon": "🏎️",
+      "order": 4,
+      "badge": "Novidades"
+    },
+    {
+      "id": "cat_personagens",
+      "name": "Personagem's",
+      "slug": "personagens",
+      "icon": "🎭",
+      "order": 5,
+      "badge": "Skins"
+    },
+    {
+      "id": "cat_adv",
+      "name": "Adv / Banimento",
+      "slug": "adv-banimento",
+      "icon": "⚖️",
+      "order": 6,
+      "badge": "Suporte"
+    },
+    {
+      "id": "cat_extras",
+      "name": "Extras",
+      "slug": "extras",
+      "icon": "🎁",
+      "order": 7,
+      "badge": "Itens"
+    },
+    {
+      "id": "cat_caminhao",
+      "name": "Caminhão",
+      "slug": "caminhao",
+      "icon": "🚚",
+      "order": 8,
+      "badge": "Trabalho"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod_pulseira_bronze",
+      "categoryId": "cat_pulseiras",
+      "name": "Pulseira Bronze",
+      "priceOriginal": 100,
+      "pricePix": 49.99,
+      "discount": 50,
+      "imageUrl": "/assets/products/pulseira-bronze.jpg",
+      "description": "Acesso VIP Bronze mensal no servidor Realidade Carioca RJ com fila prioritária nível 1 e salário extra in-game.",
+      "featured": true,
+      "inStock": true,
+      "tag": "⭐ VIP BRONZE"
+    },
+    {
+      "id": "prod_pulseira_prata",
+      "categoryId": "cat_pulseiras",
+      "name": "Pulseira Prata",
+      "priceOriginal": 170,
+      "pricePix": 79.99,
+      "discount": 53,
+      "imageUrl": "/assets/products/pulseira-prata.jpg",
+      "description": "Acesso VIP Prata com prioridade elevada na fila, 2 garagens extras e kit de armas básico semanal.",
+      "featured": true,
+      "inStock": true,
+      "tag": "⭐ VIP PRATA"
+    },
+    {
+      "id": "prod_pulseira_ouro",
+      "categoryId": "cat_pulseiras",
+      "name": "Pulseira Ouro",
+      "priceOriginal": 220,
+      "pricePix": 119.99,
+      "discount": 45,
+      "imageUrl": "/assets/products/pulseira-ouro.jpg",
+      "description": "Acesso VIP Ouro com alta prioridade de conexão, 4 garagens extras, helicóptero e salário VIP dobrado.",
+      "featured": true,
+      "inStock": true,
+      "tag": "⭐ VIP OURO"
+    },
+    {
+      "id": "prod_pulseira_black",
+      "categoryId": "cat_pulseiras",
+      "name": "Pulseira Black",
+      "priceOriginal": 300,
+      "pricePix": 189.99,
+      "discount": 37,
+      "imageUrl": "/assets/products/pulseira-black.jpg",
+      "description": "VIP Black de prestígio: Fila ultra rápida, mansão com heliponto inclusa, tag exclusiva no Discord e suporte 24h.",
+      "featured": true,
+      "inStock": true,
+      "tag": "🔥 VIP BLACK"
+    },
+    {
+      "id": "prod_pulseira_realidade",
+      "categoryId": "cat_pulseiras",
+      "name": "Pulseira Realidade Carioca",
+      "priceOriginal": 400,
+      "pricePix": 279.9,
+      "discount": 30,
+      "imageUrl": "/assets/products/pulseira-realidade.jpg",
+      "description": "O VIP Máximo Supremo do Realidade Carioca RJ! Fila instantânea número 1, acesso a veículos blindados e vantagens únicas.",
+      "featured": true,
+      "inStock": true,
+      "tag": "👑 SUPREMO"
+    },
+    {
+      "id": "prod_jetour_t2",
+      "categoryId": "cat_16tiros",
+      "name": "Jetour T2 - 16 TIROS",
+      "priceOriginal": 400,
+      "pricePix": 150,
+      "discount": 63,
+      "imageUrl": "/assets/products/jetour-t2.jpg",
+      "description": "SUV Tático Blindado Jetour T2 reforçado com resistência a 16 tiros diretos. Manuseio dinâmico para fugas de alta intensidade.",
+      "featured": true,
+      "inStock": true,
+      "tag": "BLINDADO"
+    },
+    {
+      "id": "prod_purosangue",
+      "categoryId": "cat_16tiros",
+      "name": "PuroSangue - 16 TIROS",
+      "priceOriginal": 400,
+      "pricePix": 150,
+      "discount": 63,
+      "imageUrl": "/assets/products/purosangue.jpg",
+      "description": "Supercarro esportivo Ferrari PuroSangue com blindagem pesada de 16 tiros. Velocidade final impressionante e visual agressivo.",
+      "featured": true,
+      "inStock": true,
+      "tag": "BLINDADO"
+    },
+    {
+      "id": "prod_rav4",
+      "categoryId": "cat_16tiros",
+      "name": "Toyota RAV4 - 16 TIROS",
+      "priceOriginal": 400,
+      "pricePix": 150,
+      "discount": 63,
+      "imageUrl": "/assets/products/rav4.jpg",
+      "description": "Toyota RAV4 Blindada com 16 disparos de proteção, suspensão elevada para morros e favelas, porta-malas espaçoso.",
+      "featured": true,
+      "inStock": true,
+      "tag": "BLINDADO"
+    },
+    {
+      "id": "prod_sw4",
+      "categoryId": "cat_16tiros",
+      "name": "SW4 - 16 TIROS",
+      "priceOriginal": 400,
+      "pricePix": 150,
+      "discount": 63,
+      "imageUrl": "/assets/products/sw4.jpg",
+      "description": "Hilux SW4 tradicional das facções e operações cariocas. Blindagem comprovada de 16 tiros com estabilidade impecável.",
+      "featured": true,
+      "inStock": true,
+      "tag": "BLINDADO"
+    },
+    {
+      "id": "prod_commander",
+      "categoryId": "cat_16tiros",
+      "name": "Commander - 16 TIROS",
+      "priceOriginal": 400,
+      "pricePix": 150,
+      "discount": 63,
+      "imageUrl": "/assets/products/commander.jpg",
+      "description": "Jeep Commander 7 lugares com blindagem completa 16 tiros. Ideal para transportar todo o bonde em segurança.",
+      "featured": true,
+      "inStock": true,
+      "tag": "BLINDADO"
+    },
+    {
+      "id": "prod_quadriciclo",
+      "categoryId": "cat_veiculos",
+      "name": "Quadriciclo Off-Road",
+      "priceOriginal": 140,
+      "pricePix": 70,
+      "discount": 50,
+      "imageUrl": "/assets/products/quadriciclo.jpg",
+      "description": "Quadriciclo 4x4 veloz para manobras nos becos e vielas da favela. Ótima mobilidade e visual esportivo.",
+      "featured": false,
+      "inStock": true,
+      "tag": "OFF-ROAD"
+    },
+    {
+      "id": "prod_byd_seal",
+      "categoryId": "cat_veiculos",
+      "name": "BYD Seal 2026",
+      "priceOriginal": 140,
+      "pricePix": 80,
+      "discount": 43,
+      "imageUrl": "/assets/products/byd-seal.jpg",
+      "description": "Sedan 100% elétrico BYD Seal com aceleração instantânea de 0 a 100 km/h em 3.8s e ronco futurista.",
+      "featured": false,
+      "inStock": true,
+      "tag": "ELÉTRICO"
+    },
+    {
+      "id": "prod_byd_han",
+      "categoryId": "cat_veiculos",
+      "name": "BYD Han EV",
+      "priceOriginal": 140,
+      "pricePix": 80,
+      "discount": 43,
+      "imageUrl": "/assets/products/byd-han-ev.jpg",
+      "description": "BYD Han Executivo de luxo com interior premium em couro vermelho e som customizado.",
+      "featured": false,
+      "inStock": true,
+      "tag": "ELÉTRICO"
+    },
+    {
+      "id": "prod_id_vip",
+      "categoryId": "cat_ids",
+      "name": "Passaporte VIP - ID Raro",
+      "priceOriginal": 200,
+      "pricePix": 99.9,
+      "discount": 50,
+      "imageUrl": "/assets/products/id-vip.jpg",
+      "description": "Escolha um ID / Passaporte de número baixo e memorável no Realidade Carioca RJ (de 1 a 999).",
+      "featured": true,
+      "inStock": true,
+      "tag": "ID RARO"
+    },
+    {
+      "id": "prod_1795834141678",
+      "categoryId": "cat_veiculos",
+      "name": "jaguar",
+      "priceOriginal": 150,
+      "pricePix": 150,
+      "discount": 20,
+      "imageUrl": "/assets/products/pulseira-realidade.jpg",
+      "description": "",
+      "tag": "NOVIDADE",
+      "featured": false,
+      "inStock": true,
+      "createdAt": "2026-11-28T02:49:01.679Z"
+    }
+  ],
+  "orders": [
+    {
+      "orderId": "RC-1645-1566",
+      "txid": "RC16451566",
+      "customer": {
+        "nickname": "121",
+        "fivemId": "12",
+        "discord": "122",
+        "phone": ""
+      },
+      "items": [
+        {
+          "productId": "prod_quadriciclo",
+          "name": "Quadriciclo Off-Road",
+          "price": 70,
+          "quantity": 1,
+          "imageUrl": "/assets/products/quadriciclo.jpg"
+        }
+      ],
+      "total": 70,
+      "discountAmount": 0,
+      "coupon": null,
+      "status": "expired",
+      "pixCode": "00020126330014br.gov.bcb.pix011110658119265520400005303986540570.005802BR5920REALIDADE CARIOCA RJ6014RIO DE JANEIRO62140510RC164515666304476B",
+      "createdAt": "2026-11-28T02:51:51.620Z",
+      "expiresAt": "2026-11-28T03:06:51.620Z"
+    },
+    {
+      "orderId": "RC-5909-2437",
+      "txid": "RC59092437",
+      "customer": {
+        "nickname": "CariocaPlayer",
+        "fivemId": "10",
+        "discord": "carioca#0001",
+        "phone": ""
+      },
+      "items": [
+        {
+          "productId": "prod_pulseira_bronze",
+          "name": "Pulseira Bronze",
+          "price": 49.99,
+          "quantity": 1,
+          "imageUrl": "/assets/products/pulseira-bronze.jpg"
+        }
+      ],
+      "total": 49.99,
+      "discountAmount": 0,
+      "coupon": null,
+      "status": "approved",
+      "pixCode": "00020126330014br.gov.bcb.pix011110658119265520400005303986540549.995802BR5920REALIDADE CARIOCA RJ6014RIO DE JANEIRO62140510RC590924376304E382",
+      "createdAt": "2026-11-28T02:37:42.745Z",
+      "expiresAt": "2026-11-28T02:52:42.745Z",
+      "approvedAt": "2026-11-28T02:37:42.893Z"
+    },
+    {
+      "orderId": "RC-7821-DEMO",
+      "customer": {
+        "nickname": "CariocaDaGema",
+        "fivemId": "12",
+        "discord": "carioca#1337"
+      },
+      "items": [
+        {
+          "productId": "prod_jetour_t2",
+          "name": "Jetour T2 - 16 TIROS",
+          "price": 150,
+          "quantity": 1
+        }
+      ],
+      "total": 150,
+      "status": "approved",
+      "createdAt": "2026-11-27T20:15:00.000Z",
+      "approvedAt": "2026-11-27T20:16:30.000Z",
+      "pixTxid": "RC7821DEMO"
+    }
+  ]
+}
