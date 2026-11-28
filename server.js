@@ -572,7 +572,22 @@ app.put('/api/admin/orders/:orderId', (req, res) => {
   res.json({ success: true, message: `Status do pedido atualizado para: ${status}`, order });
 });
 
-// Obter configurações do site
+// Obter configurações públicas da loja (Nome, subtítulo, banner, discord)
+app.get('/api/settings', (req, res) => {
+  const db = readDb();
+  const s = db.settings || {};
+  res.json({
+    success: true,
+    storeName: s.storeName || 'REALIDADE CARIOCA RJ',
+    storeSubtitle: s.storeSubtitle || 'A MELHOR CIDADE DO FIVE M - LOJA OFICIAL VIP & BLINDADOS',
+    heroBanner: s.heroBanner || '/assets/hero_bg.jpg?v=4',
+    discordUrl: s.discordUrl || 'https://discord.gg/realidadecarioca',
+    fivemIp: s.fivemIp || '',
+    fivemPort: s.fivemPort || ''
+  });
+});
+
+// Obter configurações do site (Admin)
 app.get('/api/admin/settings', (req, res) => {
   const db = readDb();
   res.json({ success: true, settings: db.settings || {} });

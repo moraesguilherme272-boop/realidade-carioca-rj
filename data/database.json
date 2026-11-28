@@ -1,7 +1,8 @@
 {
   "settings": {
     "storeName": "REALIDADE CARIOCA RJ",
-    "storeSubtitle": "Loja Oficial do Servidor FiveM - Vips, Carros 16 Tiros & Itens Exclusivos",
+    "storeSubtitle": "A MELHOR CIDADE DO FIVE M - LOJA OFICIAL VIP & BLINDADOS",
+    "heroBanner": "/assets/hero_bg.jpg?v=4",
     "fivemIp": "127.0.0.1",
     "fivemPort": "30120",
     "discordUrl": "https://discord.gg/realidadecarioca",

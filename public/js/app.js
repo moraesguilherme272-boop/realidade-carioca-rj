@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupDragAndDrop();
   
   await Promise.all([
+    loadPublicSettings(),
     loadCategories(),
     loadProducts(),
     fetchServerStats()
@@ -1272,6 +1273,78 @@ function renderAdminCategoriesTable() {
 // ==========================================
 // CONFIGURAÇÕES GERAIS E PIX NO ADMIN
 // ==========================================
+async function loadPublicSettings() {
+  try {
+    const res = await fetch('/api/settings');
+    const data = await res.json();
+    if (data.success) {
+      applySettingsToUI(data);
+    }
+  } catch (err) {
+    console.error('Erro ao carregar configurações públicas:', err);
+  }
+}
+
+function applySettingsToUI(s) {
+  if (s.storeName) {
+    document.title = `${s.storeName} - Loja Oficial VIP`;
+    const heroTitle = document.getElementById('storeHeroTitle');
+    if (heroTitle) heroTitle.innerText = s.storeName;
+    const logoText = document.getElementById('headerLogoText');
+    if (logoText) logoText.innerText = s.storeName;
+    const footerStore = document.getElementById('footerStoreName');
+    if (footerStore) footerStore.innerText = s.storeName;
+  }
+  if (s.storeSubtitle) {
+    const heroSub = document.getElementById('storeHeroSubtitle');
+    if (heroSub) heroSub.innerText = s.storeSubtitle;
+  }
+  if (s.heroBanner) {
+    const hero = document.getElementById('heroBanner');
+    if (hero) hero.style.backgroundImage = `url('${s.heroBanner}')`;
+  }
+  if (s.discordUrl) {
+    const discordLink = document.getElementById('headerDiscordLink');
+    if (discordLink) discordLink.href = s.discordUrl;
+  }
+}
+
+function updateBannerPreview(url) {
+  const box = document.getElementById('bannerPreviewContainer');
+  if (box) {
+    if (url) {
+      box.style.backgroundImage = `url('${url}')`;
+    } else {
+      box.style.backgroundImage = 'none';
+    }
+  }
+}
+
+async function handleBannerUpload(file) {
+  if (!file) return;
+  const formData = new FormData();
+  formData.append('photo', file);
+  showToast('Enviando novo banner...', 'info');
+
+  try {
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (data.success) {
+      const input = document.getElementById('settingHeroBanner');
+      if (input) input.value = data.url;
+      updateBannerPreview(data.url);
+      showToast('Banner enviado com sucesso!', 'success');
+    } else {
+      showToast(data.message || 'Erro ao enviar banner.', 'error');
+    }
+  } catch (err) {
+    showToast('Falha no upload do banner.', 'error');
+  }
+}
+
 async function loadAdminSettings() {
   try {
     const res = await fetch('/api/admin/settings');
@@ -1280,6 +1353,10 @@ async function loadAdminSettings() {
       const s = data.settings;
       document.getElementById('settingStoreName').value = s.storeName || '';
       document.getElementById('settingStoreSubtitle').value = s.storeSubtitle || '';
+      const bannerVal = s.heroBanner || '/assets/hero_bg.jpg?v=4';
+      const bInput = document.getElementById('settingHeroBanner');
+      if (bInput) bInput.value = bannerVal;
+      updateBannerPreview(bannerVal);
       document.getElementById('settingPixKey').value = s.pixKey || '';
       document.getElementById('settingPixKeyType').value = s.pixKeyType || 'CPF';
       document.getElementById('settingPixReceiver').value = s.pixReceiver || '';
@@ -1301,6 +1378,7 @@ async function handleSaveSettings(event) {
   const settingsData = {
     storeName: document.getElementById('settingStoreName').value.trim(),
     storeSubtitle: document.getElementById('settingStoreSubtitle').value.trim(),
+    heroBanner: document.getElementById('settingHeroBanner')?.value.trim() || '/assets/hero_bg.jpg?v=4',
     pixKey: document.getElementById('settingPixKey').value.trim(),
     pixKeyType: document.getElementById('settingPixKeyType').value,
     pixReceiver: document.getElementById('settingPixReceiver').value.trim(),
@@ -1328,10 +1406,8 @@ async function handleSaveSettings(event) {
     });
     const data = await res.json();
     if (data.success) {
-      showToast('Configurações e Chave Pix atualizadas com sucesso!', 'success');
-      document.getElementById('storeHeroTitle').innerText = settingsData.storeName;
-      document.getElementById('storeHeroSubtitle').innerText = settingsData.storeSubtitle;
-      document.getElementById('headerDiscordLink').href = settingsData.discordUrl;
+      showToast('Configurações, Nome e Banner atualizados com sucesso!', 'success');
+      applySettingsToUI(settingsData);
     }
   } catch (err) {
     showToast('Erro ao salvar configurações.', 'error');
