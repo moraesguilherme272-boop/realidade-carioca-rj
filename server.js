@@ -271,7 +271,7 @@ async function fetchFiveMStats(ip, port) {
           resolve({
             online: true,
             clients: json.clients || 0,
-            sv_maxclients: json.sv_maxclients || 128,
+            sv_maxclients: json.sv_maxclients || 64,
             hostname: json.hostname || 'Realidade Carioca RJ',
             gametype: json.gametype || 'Roleplay',
             mapname: json.mapname || 'Rio de Janeiro'
@@ -308,7 +308,7 @@ app.get('/api/server/stats', async (req, res) => {
       online: false,
       simulated: false,
       clients: 0,
-      sv_maxclients: 128,
+      sv_maxclients: 64,
       hostname: settings.storeName || 'REALIDADE CARIOCA RJ',
       gametype: 'Roleplay',
       mapname: 'Rio de Janeiro',

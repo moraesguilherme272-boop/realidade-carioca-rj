@@ -90,9 +90,9 @@ function updateServerStatsUI(server, store) {
   const dotEl = document.getElementById('serverStatusDot');
   if (countEl) {
     if (server.online) {
-      countEl.innerHTML = `${server.clients || 0} / ${server.sv_maxclients || 128} <span style="font-size: 0.8rem; color: #9ca3af; font-weight: normal;">jogadores online</span>`;
+      countEl.innerHTML = `${server.clients || 0} / ${server.sv_maxclients || 64} <span style="font-size: 0.8rem; color: #9ca3af; font-weight: normal;">jogadores online</span>`;
     } else {
-      countEl.innerHTML = `<span style="color: #ef4444; font-weight: 800;">OFFLINE</span> <span style="font-size: 0.8rem; color: #9ca3af; font-weight: normal;">(Aguardando cidade)</span>`;
+      countEl.innerHTML = `<span style="color: #ef4444; font-weight: 800;">OFFLINE</span> <span style="font-size: 0.8rem; color: #9ca3af; font-weight: normal;">(0/64)</span>`;
     }
   }
   if (dotEl) {
@@ -113,14 +113,14 @@ function updateServerStatsUI(server, store) {
 
   if (adminDot) adminDot.style.background = server.online ? '#10b981' : '#ef4444';
   if (adminStatusText) {
-    adminStatusText.innerText = server.online ? (server.simulated ? 'ONLINE (Ativo)' : 'ONLINE') : 'OFFLINE';
+    adminStatusText.innerText = server.online ? 'ONLINE' : 'OFFLINE';
     adminStatusText.style.color = server.online ? '#10b981' : '#ef4444';
   }
   if (adminPlayersText) {
-    adminPlayersText.innerHTML = `${server.clients || 0} <span style="font-size: 0.9rem; color: #9ca3af; font-weight: normal;">/ ${server.sv_maxclients || 128}</span>`;
+    adminPlayersText.innerHTML = `${server.clients || 0} <span style="font-size: 0.9rem; color: #9ca3af; font-weight: normal;">/ ${server.sv_maxclients || 64}</span>`;
   }
   if (adminPlayersBar) {
-    const pct = Math.min(100, Math.round(((server.clients || 0) / (server.sv_maxclients || 128)) * 100));
+    const pct = Math.min(100, Math.round(((server.clients || 0) / (server.sv_maxclients || 64)) * 100));
     adminPlayersBar.style.width = pct + '%';
   }
   if (adminPing && server.ping) adminPing.innerText = server.ping + 'ms';
