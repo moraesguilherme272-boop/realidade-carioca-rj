@@ -519,8 +519,8 @@ app.post('/api/admin/login', (req, res) => {
   const db = readDb();
   const settings = db.settings || {};
 
-  const validUser = settings.adminUsername || 'admin';
-  const validPass = settings.adminPassword || 'realidade2026';
+  const validUser = settings.adminUsername || 'santos';
+  const validPass = settings.adminPassword || 'realidadecariocasantos2026';
 
   if (username === validUser && password === validPass) {
     // Token simulado seguro de sessão

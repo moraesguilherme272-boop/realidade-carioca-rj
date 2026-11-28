@@ -677,6 +677,10 @@ function copyPixCode() {
 // AUTENTICAÇÃO E ÁREA DO DONO (ADMIN)
 // ==========================================
 function openLoginModal(tab = 'player') {
+  const uField = document.getElementById('adminUserField');
+  const pField = document.getElementById('adminPassField');
+  if (uField) uField.value = '';
+  if (pField) pField.value = '';
   switchLoginTab(tab);
   openModal('loginModal');
 }
@@ -1283,6 +1287,8 @@ async function loadAdminSettings() {
       document.getElementById('settingFivemIp').value = s.fivemIp || '';
       document.getElementById('settingFivemPort').value = s.fivemPort || '';
       document.getElementById('settingDiscordUrl').value = s.discordUrl || '';
+      const uField = document.getElementById('settingAdminUsername');
+      if (uField) uField.value = s.adminUsername || 'santos';
     }
   } catch (err) {
     console.error('Erro ao ler configurações:', err);
@@ -1307,6 +1313,11 @@ async function handleSaveSettings(event) {
   const newPass = document.getElementById('settingAdminPassword').value.trim();
   if (newPass) {
     settingsData.adminPassword = newPass;
+  }
+
+  const newAdminUser = document.getElementById('settingAdminUsername')?.value.trim();
+  if (newAdminUser) {
+    settingsData.adminUsername = newAdminUser;
   }
 
   try {
