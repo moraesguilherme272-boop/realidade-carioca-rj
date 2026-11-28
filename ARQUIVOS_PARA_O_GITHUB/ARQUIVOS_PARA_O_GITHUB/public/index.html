@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REALIDADE CARIOCA RJ - Loja Oficial VIP FiveM</title>
+  <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Barra de Administrador Flutuante (aparece apenas quando logado como dono) -->
+  <div id="adminTopBar" class="admin-topbar" style="display: none;">
+    <div style="display: flex; align-items: center; gap: 0.6rem;">
+      <i data-lucide="shield-check" style="width: 18px; height: 18px; color: #ef4444;"></i>
+      <span>👑 <strong>MODO ADMINISTRADOR ATIVO</strong> — Dono: <span id="adminLoggedName">admin</span></span>
+    </div>
+    <div class="admin-topbar-actions">
+      <button class="btn-admin-action" onclick="openAdminPanel('stats')">
+        <i data-lucide="activity" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i>
+        Estatísticas
+      </button>
+      <button class="btn-admin-action" onclick="openAdminPanel('orders')">
+        <i data-lucide="clipboard-list" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i>
+        Pedidos (<span id="adminPendingCount">0</span>)
+      </button>
+      <button class="btn-admin-action" onclick="openAddProductModal()">
+        <i data-lucide="plus-circle" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i>
+        Novo Produto
+      </button>
+      <button class="btn-admin-action" onclick="openAddCategoryModal()">
+        <i data-lucide="folder-plus" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i>
+        Nova Aba
+      </button>
+      <button class="btn-admin-action" style="background: #dc2626;" onclick="logoutAdmin()">
+        Sair
+      </button>
+    </div>
+  </div>
+
+  <!-- Header Superior -->
+  <header class="store-header">
+    <div class="header-container">
+      <!-- Logo -->
+      <a class="logo-brand" onclick="scrollToTop()">
+        <div class="logo-icon">RC</div>
+        <div class="logo-text">
+          <span id="headerLogoText">Realidade Carioca RJ</span>
+          <span class="verified-badge" title="Servidor Verificado">✓</span>
+        </div>
+      </a>
+
+      <!-- Campo de Busca em Tempo Real -->
+      <div class="search-wrapper">
+        <i data-lucide="search" class="search-icon"></i>
+        <input 
+          type="text" 
+          id="searchInput" 
+          class="search-input" 
+          placeholder="Buscar produto, blindado, vip..." 
+          oninput="handleSearch(this.value)"
+        >
+      </div>
+
+      <!-- Ações do Header -->
+      <div class="header-actions">
+        <!-- Botão Suporte / Discord -->
+        <a id="headerDiscordLink" href="https://discord.gg/realidadecarioca" target="_blank" class="btn-icon" title="Discord Oficial / Suporte">
+          <i data-lucide="headphones" style="width: 20px; height: 20px;"></i>
+        </a>
+
+        <!-- Botão Login (Jogador ou Dono) -->
+        <button id="btnLogin" class="btn-login" onclick="openLoginModal()">
+          <i data-lucide="user" style="width: 18px; height: 18px;"></i>
+          <span id="loginBtnText">Entrar</span>
+        </button>
+
+        <!-- Botão Carrinho com Badge -->
+        <button class="btn-cart" onclick="toggleCartDrawer(true)">
+          <i data-lucide="shopping-cart" style="width: 18px; height: 18px;"></i>
+          <span>Carrinho</span>
+          <span id="cartCountBadge" class="cart-count-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Hero (Favela & Cristo Carioca RP) -->
+  <section class="hero-banner" id="heroBanner" style="background-image: url('/assets/hero_bg.jpg?v=4');">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-title-group">
+        <h1 id="storeHeroTitle">REALIDADE CARIOCA RJ</h1>
+        <p id="storeHeroSubtitle">A MELHOR CIDADE DO FIVE M - LOJA OFICIAL VIP & BLINDADOS</p>
+      </div>
+      
+      <!-- Status do Servidor em Tempo Real no Topo -->
+      <div class="server-status-pill" id="heroServerPill">
+        <div class="status-indicator-dot" id="serverStatusDot"></div>
+        <div style="display: flex; flex-direction: column;">
+          <span style="font-size: 0.75rem; color: #9ca3af; font-weight: 700; text-transform: uppercase;">Servidor FiveM</span>
+          <span style="font-size: 0.95rem; font-weight: 800; color: #fff;">
+            <span id="serverPlayersCount">...</span> <span style="font-size: 0.8rem; color: #9ca3af; font-weight: normal;">jogadores online</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Layout Principal (Menu Lateral de Abas + Catálogo de Produtos) -->
+  <main class="main-layout">
+    
+    <!-- Sidebar com as Abas (Categorias) -->
+    <aside class="store-sidebar">
+      <div class="sidebar-title">Categorias</div>
+      <ul class="category-nav-list" id="categoryNavList">
+        <!-- Renderizado dinamicamente via JS -->
+      </ul>
+
+      <!-- Botão para Dono adicionar nova Aba quando logado -->
+      <div id="adminSidebarAddBtn" style="display: none; margin-top: 1rem;">
+        <button class="btn-buy" style="background: #252836; font-size: 0.8rem; padding: 0.5rem;" onclick="openAddCategoryModal()">
+          <i data-lucide="folder-plus" style="width: 15px; height: 15px;"></i>
+          Criar Nova Aba
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área de Produtos -->
+    <section class="store-content" id="storeContent">
+      <div id="catalogContainer">
+        <!-- Seções de Produtos agrupadas por Categoria (renderizadas via JS) -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé com link discreto para Dono -->
+  <footer style="margin-top: 5rem; padding: 2.5rem 1.5rem; border-top: 1px solid #1f2231; text-align: center; color: #6b7280; font-size: 0.85rem;">
+    <p>© 2026 <strong id="footerStoreName">REALIDADE CARIOCA RJ</strong> - Todos os direitos reservados. Entrega automática no FiveM.</p>
+    <p style="margin-top: 0.5rem;">
+      <a href="javascript:void(0)" onclick="openLoginModal('admin')" style="color: #4b5563; text-decoration: none; font-size: 0.78rem;">
+        🔒 Painel de Administração / Dono
+      </a>
+    </p>
+  </footer>
+
+  <!-- ============================================== -->
+  <!-- DRAWER LATERAL DO CARRINHO (IGUAL AO PRINT)    -->
+  <!-- ============================================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleCartDrawer(false)"></div>
+  
+  <div id="cartDrawer" class="drawer-panel">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Carrinho</h3>
+      <button class="btn-drawer-close" onclick="toggleCartDrawer(false)">&times;</button>
+    </div>
+
+    <!-- Corpo do Carrinho -->
+    <div class="drawer-body" id="cartDrawerBody">
+      <!-- Vazio ou com itens (injetado via JS) -->
+    </div>
+
+    <!-- Rodapé do Carrinho com Total e Botão de Finalizar -->
+    <div class="drawer-footer" id="cartDrawerFooter" style="display: none;">
+      <div class="cart-summary-row">
+        <span>Subtotal</span>
+        <span id="cartSubtotalText">R$ 0,00</span>
+      </div>
+      <div class="cart-total-row">
+        <span>Total no Pix</span>
+        <span id="cartTotalText" style="color: var(--green-pix);">R$ 0,00</span>
+      </div>
+      <button class="btn-checkout-submit" onclick="openCheckoutModal()">
+        <i data-lucide="check-circle" style="width: 20px; height: 20px;"></i>
+        Ir para a compra
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL DE CHECKOUT PIX (DADOS DO JOGADOR + PIX) -->
+  <!-- ============================================== -->
+  <div id="checkoutModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="checkoutModalTitle">Finalizar Compra - Realidade Carioca RJ</h3>
+        <button class="btn-drawer-close" onclick="closeModal('checkoutModal')">&times;</button>
+      </div>
+
+      <!-- Passo 1: Informações do Jogador -->
+      <div class="modal-body" id="checkoutStep1">
+        <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.25rem;">
+          Informe seus dados para a ativação imediata dos benefícios no servidor FiveM:
+        </p>
+
+        <form id="checkoutForm" onsubmit="handleGeneratePix(event)">
+          <div class="form-group">
+            <label class="form-label">Seu E-mail (para confirmação e recibo) *</label>
+            <input type="email" id="playerEmail" class="form-input" required placeholder="ex: seuemail@gmail.com">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">ID no FiveM (Passaporte) *</label>
+              <input type="text" id="playerFivemId" class="form-input" required placeholder="ex: 125">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nome / Tag no Discord *</label>
+              <input type="text" id="playerDiscord" class="form-input" required placeholder="ex: carioca#0001 ou @carioca">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nome do Personagem / Nickname</label>
+            <input type="text" id="playerNickname" class="form-input" placeholder="ex: PK da Baixada">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Cupom de Desconto (Opcional)</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="text" id="couponInput" class="form-input" placeholder="ex: CARIOCA10" style="text-transform: uppercase;">
+              <button type="button" class="btn-admin-action" style="padding: 0.6rem 1rem;" onclick="applyCoupon()">Aplicar</button>
+            </div>
+          </div>
+
+          <!-- Resumo de Compra -->
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid #282a3c; border-radius: 10px; padding: 1rem; margin: 1.2rem 0;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; color: #9ca3af; font-size: 0.88rem;">
+              <span>Total de Itens:</span>
+              <span id="checkoutItemsCount">0 itens</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; color: #fff;">
+              <span>Total no PIX:</span>
+              <span id="checkoutTotalPrice" style="color: var(--green-pix);">R$ 0,00</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-checkout-submit" id="btnGeneratePixSubmit">
+            <i data-lucide="qr-code" style="width: 20px; height: 20px;"></i>
+            Gerar Pagamento PIX Instantâneo
+          </button>
+        </form>
+      </div>
+
+      <!-- Passo 2: QR Code e Pix Copia e Cola -->
+      <div class="modal-body" id="checkoutStep2" style="display: none;">
+        <div class="pix-container">
+          <div class="pix-timer-badge">
+            <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
+            Expira em: <span id="pixCountdown">15:00</span>
+          </div>
+
+          <h4 style="font-size: 1.1rem; color: #fff; margin-bottom: 0.2rem;">Escaneie o QR Code abaixo</h4>
+          <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 1rem;">Abra o app do seu banco e pague com Pix</p>
+
+          <!-- QR Code Oficial -->
+          <div class="pix-qr-wrapper">
+            <img id="pixQrImg" class="pix-qr-img" src="" alt="QR Code Pix">
+          </div>
+
+          <div style="font-size: 1.25rem; font-weight: 900; color: var(--green-pix); margin-bottom: 1rem;">
+            Valor: <span id="pixValueText">R$ 0,00</span>
+          </div>
+
+          <!-- Pix Copia e Cola -->
+          <div class="pix-copia-cola-box">
+            <label class="form-label" style="text-align: left;">Pix Copia e Cola:</label>
+            <div class="pix-input-group">
+              <input type="text" id="pixCodeInput" class="pix-code-field" readonly>
+              <button class="btn-copy-pix" onclick="copyPixCode()">
+                <i data-lucide="copy" style="width: 16px; height: 16px;"></i>
+                <span id="copyPixBtnText">Copiar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Status dinâmico -->
+          <div id="pixStatusNotice" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 0.75rem 1rem; width: 100%; color: #34d399; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 1rem;">
+            <div class="status-indicator-dot" style="background: #10b981;"></div>
+            <span>Aguardando confirmação do banco em tempo real...</span>
+          </div>
+
+          <!-- Botão Simular Aprovação (para teste rápido) -->
+          <div style="display: flex; gap: 0.75rem; width: 100%;">
+            <button type="button" class="btn-buy" style="background: #10b981; flex: 1;" onclick="simulatePixPayment()">
+              <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+              Simular Pagamento Aprovado (Teste)
+            </button>
+            <button type="button" class="btn-buy" style="background: #252836; flex: 1;" onclick="closeModal('checkoutModal')">
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Passo 3: Pagamento Confirmado / Recibo -->
+      <div class="modal-body" id="checkoutStep3" style="display: none; text-align: center; padding: 2rem 1.5rem;">
+        <div style="width: 70px; height: 70px; background: rgba(16, 185, 129, 0.15); border: 2px solid #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+          <i data-lucide="check" style="width: 38px; height: 38px; color: #10b981;"></i>
+        </div>
+
+        <h3 style="color: #fff; font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem;">PAGAMENTO APROVADO!</h3>
+        <p style="color: #9ca3af; font-size: 0.95rem; margin-bottom: 1.5rem;">
+          Seu pedido foi registrado no sistema e já está disponível para ativação no servidor!
+        </p>
+
+        <div style="background: #0d0e14; border: 1px solid #262939; border-radius: 10px; padding: 1.2rem; text-align: left; font-size: 0.88rem; color: #d1d5db; margin-bottom: 1.5rem;">
+          <div style="margin-bottom: 0.4rem;"><strong>Código do Pedido:</strong> <span id="receiptOrderId" style="color: #ef4444;">-</span></div>
+          <div style="margin-bottom: 0.4rem;"><strong>ID no FiveM:</strong> <span id="receiptFivemId">-</span></div>
+          <div style="margin-bottom: 0.4rem;"><strong>Discord:</strong> <span id="receiptDiscord">-</span></div>
+          <div style="margin-bottom: 0.4rem;"><strong>E-mail:</strong> <span id="receiptEmail">-</span></div>
+          <div><strong>Valor Pago:</strong> <span id="receiptTotal" style="color: var(--green-pix); font-weight: bold;">-</span></div>
+        </div>
+
+        <button class="btn-buy" style="width: 100%;" onclick="closeModal('checkoutModal'); toggleCartDrawer(false);">
+          Concluir e Voltar à Loja
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL DE LOGIN (JOGADOR OU ADMIN/DONO)         -->
+  <!-- ============================================== -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="loginModalTitle">Acesso ao Sistema</h3>
+        <button class="btn-drawer-close" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tabs do Modal de Login -->
+        <div style="display: flex; border-bottom: 1px solid #262939; margin-bottom: 1.25rem;">
+          <button id="tabBtnPlayer" class="category-item active" style="flex: 1; text-align: center; justify-content: center; border-radius: 8px 8px 0 0;" onclick="switchLoginTab('player')">
+            Identificação Jogador
+          </button>
+          <button id="tabBtnAdmin" class="category-item" style="flex: 1; text-align: center; justify-content: center; border-radius: 8px 8px 0 0;" onclick="switchLoginTab('admin')">
+            👑 Dono / Painel
+          </button>
+        </div>
+
+        <!-- Conteúdo Tab Jogador -->
+        <div id="loginPlayerContent">
+          <form onsubmit="handlePlayerLogin(event)">
+            <div class="form-group">
+              <label class="form-label">Seu ID no FiveM (Passaporte)</label>
+              <input type="text" id="loginPlayerIdInput" class="form-input" required placeholder="ex: 125">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Seu Discord</label>
+              <input type="text" id="loginPlayerDiscordInput" class="form-input" required placeholder="ex: carioca#0001">
+            </div>
+            <button type="submit" class="btn-checkout-submit" style="margin-top: 1rem;">
+              Salvar meus Dados
+            </button>
+          </form>
+        </div>
+
+        <!-- Conteúdo Tab Dono / Admin -->
+        <div id="loginAdminContent" style="display: none;">
+          <form onsubmit="handleAdminLogin(event)">
+            <div class="form-group">
+              <label class="form-label">Usuário Administrador</label>
+              <input type="text" id="adminUserField" class="form-input" required placeholder="Digite o usuário">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Senha de Acesso</label>
+              <input type="password" id="adminPassField" class="form-input" required placeholder="Digite a senha">
+            </div>
+            <button type="submit" class="btn-checkout-submit" style="background: #dc2626; margin-top: 1rem;">
+              <i data-lucide="lock" style="width: 18px; height: 18px;"></i>
+              Entrar no Painel do Dono
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- PAINEL COMPLETO DO DONO / ADMINISTRADOR        -->
+  <!-- ============================================== -->
+  <div id="adminPanelModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 1020px; width: 95%;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span style="font-size: 1.4rem;">👑</span>
+          <div>
+            <h3 style="margin: 0; line-height: 1.2;">PAINEL DO DONO — REALIDADE CARIOCA RJ</h3>
+            <span style="font-size: 0.8rem; color: #9ca3af;">Gerenciamento completo em tempo real</span>
+          </div>
+        </div>
+        <button class="btn-drawer-close" onclick="closeModal('adminPanelModal')">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding-top: 0.75rem;">
+        
+        <!-- Abas do Painel Administrativo -->
+        <div style="display: flex; gap: 0.5rem; border-bottom: 1px solid #272a3a; padding-bottom: 0.75rem; margin-bottom: 1.5rem; overflow-x: auto;">
+          <button class="btn-admin-action admin-tab-btn active" id="btnAdminTabStats" onclick="switchAdminTab('stats')">
+            <i data-lucide="activity" style="width: 14px; height: 14px;"></i> Estatísticas ao Vivo
+          </button>
+          <button class="btn-admin-action admin-tab-btn" id="btnAdminTabOrders" onclick="switchAdminTab('orders')">
+            <i data-lucide="clipboard-list" style="width: 14px; height: 14px;"></i> Pedidos & Pix (<span id="adminOrdersTabBadge">0</span>)
+          </button>
+          <button class="btn-admin-action admin-tab-btn" id="btnAdminTabProducts" onclick="switchAdminTab('products')">
+            <i data-lucide="package" style="width: 14px; height: 14px;"></i> Produtos & Fotos
+          </button>
+          <button class="btn-admin-action admin-tab-btn" id="btnAdminTabCategories" onclick="switchAdminTab('categories')">
+            <i data-lucide="folder" style="width: 14px; height: 14px;"></i> Abas / Categorias
+          </button>
+          <button class="btn-admin-action admin-tab-btn" id="btnAdminTabSettings" onclick="switchAdminTab('settings')">
+            <i data-lucide="settings" style="width: 14px; height: 14px;"></i> Configurações & Pix
+          </button>
+        </div>
+
+        <!-- TAB 1: ESTATÍSTICAS AO VIVO -->
+        <div id="adminTabContentStats">
+          <!-- Cards de Métricas -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <!-- Servidor FiveM Status -->
+            <div style="background: #171822; border: 1px solid #2a2d3d; border-radius: 12px; padding: 1.25rem;">
+              <div style="font-size: 0.8rem; color: #9ca3af; text-transform: uppercase; font-weight: 700;">Status do Servidor</div>
+              <div style="font-size: 1.3rem; font-weight: 800; color: #10b981; margin: 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                <div class="status-indicator-dot" id="adminServerDot"></div>
+                <span id="adminServerStatusText">ONLINE</span>
+              </div>
+              <div style="font-size: 0.82rem; color: #64748b;" id="adminServerSub">Porta 30120 | Ping: <span id="adminServerPing">18ms</span></div>
+            </div>
+
+            <!-- Jogadores Conectados -->
+            <div style="background: #171822; border: 1px solid #2a2d3d; border-radius: 12px; padding: 1.25rem;">
+              <div style="font-size: 0.8rem; color: #9ca3af; text-transform: uppercase; font-weight: 700;">Jogadores Online</div>
+              <div style="font-size: 1.6rem; font-weight: 900; color: #fff; margin: 0.4rem 0;" id="adminPlayersCountText">
+                0 <span style="font-size: 0.9rem; color: #9ca3af; font-weight: normal;">/ 64</span>
+              </div>
+              <div style="width: 100%; height: 6px; background: #2a2d3d; border-radius: 9999px; overflow: hidden;">
+                <div id="adminPlayersBar" style="width: 65%; height: 100%; background: #ef4444; border-radius: 9999px;"></div>
+              </div>
+            </div>
+
+            <!-- Faturamento Hoje -->
+            <div style="background: #171822; border: 1px solid #2a2d3d; border-radius: 12px; padding: 1.25rem;">
+              <div style="font-size: 0.8rem; color: #9ca3af; text-transform: uppercase; font-weight: 700;">Faturamento Hoje</div>
+              <div style="font-size: 1.6rem; font-weight: 900; color: var(--green-pix); margin: 0.4rem 0;" id="adminTodayRevenue">
+                R$ 0,00
+              </div>
+              <div style="font-size: 0.82rem; color: #64748b;">Vendas aprovadas no Pix</div>
+            </div>
+
+            <!-- Faturamento Total -->
+            <div style="background: #171822; border: 1px solid #2a2d3d; border-radius: 12px; padding: 1.25rem;">
+              <div style="font-size: 0.8rem; color: #9ca3af; text-transform: uppercase; font-weight: 700;">Faturamento Total</div>
+              <div style="font-size: 1.6rem; font-weight: 900; color: #fff; margin: 0.4rem 0;" id="adminTotalRevenue">
+                R$ 0,00
+              </div>
+              <div style="font-size: 0.82rem; color: #64748b;">Desde a inauguração</div>
+            </div>
+          </div>
+
+          <!-- Ações Rápidas no Painel -->
+          <div style="background: #15161f; border: 1px solid #282a39; border-radius: 12px; padding: 1.25rem;">
+            <h4 style="color: #fff; margin-bottom: 0.75rem; font-size: 1rem;">Ações Rápidas de Gerenciamento</h4>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button class="btn-buy" style="width: auto; padding: 0.6rem 1.2rem;" onclick="openAddProductModal()">
+                <i data-lucide="plus" style="width: 16px; height: 16px;"></i> Adicionar Produto
+              </button>
+              <button class="btn-buy" style="width: auto; padding: 0.6rem 1.2rem; background: #374151;" onclick="openAddCategoryModal()">
+                <i data-lucide="folder-plus" style="width: 16px; height: 16px;"></i> Criar Nova Aba
+              </button>
+              <button class="btn-buy" style="width: auto; padding: 0.6rem 1.2rem; background: #1f2937;" onclick="refreshAdminData()">
+                <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i> Atualizar Dados
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PEDIDOS & PIX (PAGOS E PENDENTES) -->
+        <div id="adminTabContentOrders" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn-admin-action" id="orderFilterAll" onclick="filterOrdersTable('all')">Todos (<span id="countOrdersAll">0</span>)</button>
+              <button class="btn-admin-action" id="orderFilterApproved" style="border-color: #10b981;" onclick="filterOrdersTable('approved')">🟢 Pagos (<span id="countOrdersApproved">0</span>)</button>
+              <button class="btn-admin-action" id="orderFilterPending" style="border-color: #eab308;" onclick="filterOrdersTable('pending')">🟡 Pendentes (<span id="countOrdersPending">0</span>)</button>
+              <button class="btn-admin-action" id="orderFilterDelivered" style="border-color: #3b82f6;" onclick="filterOrdersTable('delivered')">📦 Entregues (<span id="countOrdersDelivered">0</span>)</button>
+            </div>
+            <button class="btn-admin-action" onclick="loadAdminOrders()">
+              <i data-lucide="refresh-cw" style="width: 13px; height: 13px;"></i> Atualizar
+            </button>
+          </div>
+
+          <div style="overflow-x: auto; background: #0f1016; border: 1px solid #232535; border-radius: 10px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid #232535; color: #9ca3af; background: #161722;">
+                  <th style="padding: 0.75rem 1rem;">ID / Data</th>
+                  <th style="padding: 0.75rem 1rem;">Jogador (FiveM & Discord)</th>
+                  <th style="padding: 0.75rem 1rem;">E-mail</th>
+                  <th style="padding: 0.75rem 1rem;">Itens</th>
+                  <th style="padding: 0.75rem 1rem;">Valor</th>
+                  <th style="padding: 0.75rem 1rem;">Status Pix</th>
+                  <th style="padding: 0.75rem 1rem; text-align: right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersTableBody">
+                <!-- Linhas dos pedidos injetadas via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: PRODUTOS & FOTOS (LISTA + CADASTRO) -->
+        <div id="adminTabContentProducts" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h4 style="color: #fff; margin: 0;">Produtos Cadastrados na Loja</h4>
+            <button class="btn-buy" style="width: auto; padding: 0.5rem 1rem;" onclick="openAddProductModal()">
+              <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i> Novo Produto
+            </button>
+          </div>
+
+          <div style="overflow-x: auto; background: #0f1016; border: 1px solid #232535; border-radius: 10px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid #232535; color: #9ca3af; background: #161722;">
+                  <th style="padding: 0.75rem 1rem;">Foto</th>
+                  <th style="padding: 0.75rem 1rem;">Nome</th>
+                  <th style="padding: 0.75rem 1rem;">Aba</th>
+                  <th style="padding: 0.75rem 1rem;">Preço Normal</th>
+                  <th style="padding: 0.75rem 1rem;">Preço Pix</th>
+                  <th style="padding: 0.75rem 1rem;">Desconto</th>
+                  <th style="padding: 0.75rem 1rem; text-align: right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductsTableBody">
+                <!-- Lista de produtos injetada via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: ABAS / CATEGORIAS -->
+        <div id="adminTabContentCategories" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h4 style="color: #fff; margin: 0;">Abas do Menu Lateral</h4>
+            <button class="btn-buy" style="width: auto; padding: 0.5rem 1rem;" onclick="openAddCategoryModal()">
+              <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i> Nova Aba
+            </button>
+          </div>
+
+          <div style="overflow-x: auto; background: #0f1016; border: 1px solid #232535; border-radius: 10px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid #232535; color: #9ca3af; background: #161722;">
+                  <th style="padding: 0.75rem 1rem;">Ícone</th>
+                  <th style="padding: 0.75rem 1rem;">Nome da Aba</th>
+                  <th style="padding: 0.75rem 1rem;">Badge / Destaque</th>
+                  <th style="padding: 0.75rem 1rem; text-align: right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="adminCategoriesTableBody">
+                <!-- Injetado via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 5: CONFIGURAÇÕES & PIX -->
+        <div id="adminTabContentSettings" style="display: none;">
+          <form onsubmit="handleSaveSettings(event)" style="max-width: 600px;">
+            <div class="form-group">
+              <label class="form-label">Nome do Servidor / Loja</label>
+              <input type="text" id="settingStoreName" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Subtítulo do Banner Hero</label>
+              <input type="text" id="settingStoreSubtitle" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Imagem do Banner Principal (Hero)</label>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <input type="text" id="settingHeroBanner" class="form-input" placeholder="/assets/hero_bg.jpg" oninput="updateBannerPreview(this.value)">
+                <label class="btn-admin-action" style="cursor: pointer; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; margin: 0; background: #262939; color: #fff; padding: 0.5rem 1rem; border-radius: 6px;">
+                  <i data-lucide="upload" style="width: 14px; height: 14px;"></i> Enviar Foto
+                  <input type="file" id="settingBannerFileInput" accept="image/*" style="display: none;" onchange="handleBannerUpload(this.files[0])">
+                </label>
+              </div>
+              <div id="bannerPreviewContainer" style="width: 100%; height: 120px; border-radius: 8px; border: 1px solid #262939; background-size: cover; background-position: center; background-repeat: no-repeat; margin-top: 0.5rem; background-color: #121319;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Chave PIX do Dono (Recebedor)</label>
+                <input type="text" id="settingPixKey" class="form-input" required placeholder="ex: 10658119265">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Tipo de Chave Pix</label>
+                <select id="settingPixKeyType" class="form-select">
+                  <option value="CPF">CPF</option>
+                  <option value="CNPJ">CNPJ</option>
+                  <option value="E-mail">E-mail</option>
+                  <option value="Telefone">Telefone</option>
+                  <option value="Aleatória">Aleatória (EVP)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Nome do Titular do Pix</label>
+                <input type="text" id="settingPixReceiver" class="form-input">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Cidade do Titular</label>
+                <input type="text" id="settingPixCity" class="form-input">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">IP do Servidor FiveM (para status ao vivo)</label>
+                <input type="text" id="settingFivemIp" class="form-input" placeholder="127.0.0.1">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Porta FiveM</label>
+                <input type="text" id="settingFivemPort" class="form-input" placeholder="30120">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Link do Discord Oficial</label>
+              <input type="text" id="settingDiscordUrl" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Usuário do Administrador</label>
+              <input type="text" id="settingAdminUsername" class="form-input" placeholder="santos">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Alterar Senha do Administrador</label>
+              <input type="password" id="settingAdminPassword" class="form-input" placeholder="Nova senha (deixe em branco para não alterar)">
+            </div>
+
+            <button type="submit" class="btn-checkout-submit" style="width: auto; padding: 0.75rem 2rem;">
+              Salvar Configurações
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL DE CRIAR/EDITAR PRODUTO (COM FOTO)       -->
+  <!-- ============================================== -->
+  <div id="productModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 640px;">
+      <div class="modal-header">
+        <h3 id="productModalTitle">Adicionar Novo Produto</h3>
+        <button class="btn-drawer-close" onclick="closeModal('productModal')">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="productForm" onsubmit="handleSaveProduct(event)">
+          <input type="hidden" id="editProductId" value="">
+
+          <div class="form-group">
+            <label class="form-label">Nome do Produto *</label>
+            <input type="text" id="prodNameInput" class="form-input" required placeholder="ex: Jetour T2 - 16 TIROS">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Aba / Categoria *</label>
+            <select id="prodCategorySelect" class="form-select" required>
+              <!-- Preenchido dinamicamente -->
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem;">
+            <div class="form-group">
+              <label class="form-label">Preço Original (R$)</label>
+              <input type="number" step="0.01" id="prodPriceOriginalInput" class="form-input" placeholder="ex: 400.00" oninput="calculateDiscountAuto()">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Preço no PIX (R$) *</label>
+              <input type="number" step="0.01" id="prodPricePixInput" class="form-input" required placeholder="ex: 150.00" oninput="calculateDiscountAuto()">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">% Desconto OFF</label>
+              <input type="number" id="prodDiscountInput" class="form-input" placeholder="ex: 63">
+            </div>
+          </div>
+
+          <!-- SELEÇÃO E UPLOAD DA FOTO DO PRODUTO -->
+          <div class="form-group">
+            <label class="form-label">Foto do Produto * (Upload do Computador ou Link)</label>
+            
+            <!-- Zona de Upload Drag & Drop ou Clique -->
+            <div class="photo-upload-zone" id="photoUploadZone" onclick="document.getElementById('prodPhotoFileInput').click()">
+              <input type="file" id="prodPhotoFileInput" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this.files[0])">
+              <i data-lucide="upload-cloud" style="width: 32px; height: 32px; color: #ef4444; margin-bottom: 0.4rem;"></i>
+              <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">Clique para escolher a Foto do seu computador</div>
+              <div style="font-size: 0.8rem; color: #9ca3af;">ou arraste uma imagem JPG, PNG ou WEBP aqui</div>
+            </div>
+
+            <div style="margin: 0.6rem 0; text-align: center; color: #64748b; font-size: 0.8rem;">
+              — OU COLE O LINK DIRETO DA IMAGEM ABAIXO —
+            </div>
+
+            <input type="text" id="prodImageUrlInput" class="form-input" placeholder="https://exemplo.com/foto.jpg ou /assets/products/..." oninput="updatePhotoPreview(this.value)">
+
+            <!-- Preview da Foto em Tempo Real -->
+            <div style="margin-top: 0.6rem;">
+              <span style="font-size: 0.78rem; color: #9ca3af; font-weight: 600;">Preview da Foto:</span>
+              <div class="photo-preview-box">
+                <img id="prodPhotoPreviewImg" class="photo-preview-img" src="/assets/products/pulseira-realidade.jpg" alt="Preview da Foto">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tag / Badge em Destaque</label>
+            <input type="text" id="prodTagInput" class="form-input" placeholder="ex: BLINDADO, VIP OURO, MAIS VENDIDO">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Descrição / Vantagens do VIP</label>
+            <textarea id="prodDescInput" class="form-textarea" rows="3" placeholder="Descreva os itens inclusos, tempo de duração, etc..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-checkout-submit" style="margin-top: 1rem;">
+            <i data-lucide="check" style="width: 18px; height: 18px;"></i>
+            Salvar Produto
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL DE CRIAR/EDITAR ABA (CATEGORIA)          -->
+  <!-- ============================================== -->
+  <div id="categoryModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 id="categoryModalTitle">Criar Nova Aba</h3>
+        <button class="btn-drawer-close" onclick="closeModal('categoryModal')">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form onsubmit="handleSaveCategory(event)">
+          <input type="hidden" id="editCategoryId" value="">
+
+          <div class="form-group">
+            <label class="form-label">Nome da Aba *</label>
+            <input type="text" id="catNameInput" class="form-input" required placeholder="ex: Mansões, Armas, Helicópteros">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Emoji / Ícone</label>
+            <input type="text" id="catIconInput" class="form-input" placeholder="ex: ⭐, 🚀, 🚗, 🏰, 🔫, 🚁" value="⭐">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Badge de Destaque (Opcional)</label>
+            <input type="text" id="catBadgeInput" class="form-input" placeholder="ex: Novidade, Mais Vendidos">
+          </div>
+
+          <button type="submit" class="btn-checkout-submit" style="margin-top: 1rem;">
+            Salvar Aba
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container de Notificações Toast -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Script Principal da Loja -->
+  <script src="/js/app.js"></script>
+</body>
+</html>
