@@ -602,6 +602,6 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`====================================================`);
   console.log(`🚀 REALIDADE CARIOCA RJ - Loja VIP & Painel Online!`);
   console.log(`🌐 Acesso Local: http://0.0.0.0:${PORT}`);
-  console.log(`👑 Painel Dono: http://localhost:${PORT} (ou Login: admin / realidade2026)`);
+  console.log(`👑 Painel Dono: http://localhost:${PORT}`);
   console.log(`====================================================`);
 });
