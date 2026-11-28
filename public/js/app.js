@@ -89,7 +89,11 @@ function updateServerStatsUI(server, store) {
   const countEl = document.getElementById('serverPlayersCount');
   const dotEl = document.getElementById('serverStatusDot');
   if (countEl) {
-    countEl.innerText = `${server.clients || 0} / ${server.sv_maxclients || 128}`;
+    if (server.online) {
+      countEl.innerHTML = `${server.clients || 0} / ${server.sv_maxclients || 128} <span style="font-size: 0.8rem; color: #9ca3af; font-weight: normal;">jogadores online</span>`;
+    } else {
+      countEl.innerHTML = `<span style="color: #ef4444; font-weight: 800;">OFFLINE</span> <span style="font-size: 0.8rem; color: #9ca3af; font-weight: normal;">(Aguardando cidade)</span>`;
+    }
   }
   if (dotEl) {
     dotEl.style.background = server.online ? '#10b981' : '#ef4444';

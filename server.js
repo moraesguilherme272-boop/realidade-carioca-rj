@@ -302,21 +302,18 @@ app.get('/api/server/stats', async (req, res) => {
 
   let serverData = await fetchFiveMStats(ip, port);
 
-  // Se o servidor local FiveM estiver rodando ou offline, fornecemos dados claros
+  // Se o servidor local ou da VPS não estiver respondendo, exibe como OFFLINE real
   if (!serverData.online) {
-    // Modo simulação dinâmico inteligente para visualização do dono
-    const baseHour = new Date().getHours();
-    const dynamicPlayers = Math.min(128, Math.max(35, Math.floor(65 + Math.sin(baseHour) * 30 + (Math.random() * 6))));
     serverData = {
-      online: true,
-      simulated: true,
-      clients: dynamicPlayers,
+      online: false,
+      simulated: false,
+      clients: 0,
       sv_maxclients: 128,
       hostname: settings.storeName || 'REALIDADE CARIOCA RJ',
-      gametype: 'Favela / RP Brasileiro',
-      mapname: 'Rio de Janeiro VIP',
-      ping: Math.floor(18 + Math.random() * 8),
-      uptime: '14h 32m'
+      gametype: 'Roleplay',
+      mapname: 'Rio de Janeiro',
+      ping: 0,
+      uptime: 'Servidor Offline'
     };
   } else {
     serverData.ping = 15;
